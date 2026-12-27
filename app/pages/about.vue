@@ -1,99 +1,46 @@
 <script setup lang="ts">
 const content = useSiteContent()
-const about = computed(() => content.value?.about ?? ({} as any))
-const timeline = computed(() => about.value?.timeline ?? [])
+const about = computed(() => content.value.about)
+const bio = computed(() => about.value.bio)
 
-useHead({ title: () => `${content.value?.ui?.titles?.about ?? 'About'} — Daniel Pereira` })
-
-const activeIdx = ref(timeline.value.length - 1)
-let observer: IntersectionObserver | null = null
-
-onMounted(() => {
-  nextTick(() => {
-    observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const idx = Number((entry.target as HTMLElement).dataset.idx ?? 0)
-          activeIdx.value = idx
-        }
-      })
-    }, { rootMargin: '-40% 0px -50% 0px' })
-
-    document.querySelectorAll<HTMLElement>('.tl-event').forEach(el => observer!.observe(el))
-  })
+useSeoMeta({
+  title: () => `${content.value.ui.titles.about} — Daniel Pereira`,
+  description: () => about.value.paragraph.replace(/<[^>]+>/g, ''),
+  ogTitle: () => `${content.value.ui.titles.about} — Daniel Pereira`,
+  ogDescription: () => about.value.paragraph.replace(/<[^>]+>/g, ''),
 })
-
-onBeforeUnmount(() => observer?.disconnect())
-
-useReveal()
 </script>
 
 <template>
   <main class="page">
-    <header class="page-head reveal">
-      <SectionLabel num="03">{{ content?.ui?.labels?.aboutJourney ?? 'About / Journey' }}</SectionLabel>
+    <header class="head block">
+      <p class="cmd"><b>$ cat bio.json</b> # {{ content.ui.labels.aboutJourney }}</p>
+      <GlyphText tag="h1" :text="[...about.intro.split(' '), about.introAccent].join('\n')" on="mint" :max="17" />
     </header>
 
-    <section class="about-intro">
-      <div class="reveal">
-        <h1>
-          {{ about.intro }}<br>
-          <span class="muted">{{ about.introAccent?.replace(/\.$/, '') }}<span class="dot">.</span></span>
-        </h1>
-        <p v-html="about.paragraph" />
-      </div>
-
-      <div class="bio-card reveal">
-        <div class="comment" style="margin-bottom: 12px">bio.json</div>
-        <div class="row"><span>name:</span><span class="v cyan">"{{ about.bio?.name }}"</span></div>
-        <div class="row"><span>born:</span><span class="v amber">"{{ about.bio?.born }}"</span></div>
-        <div class="row"><span>based:</span><span class="v cyan">"{{ about.bio?.based }}"</span></div>
-        <div class="row"><span>role:</span><span class="v cyan">"{{ about.bio?.role }}"</span></div>
-        <div class="row"><span>langs:</span><span class="v amber">{{ JSON.stringify(about.bio?.langs ?? []) }}</span></div>
-      </div>
+    <section class="bio wrap">
+      <p class="prose" v-html="about.paragraph" />
+      <pre class="code no-scramble" tabindex="0"><span class="code-plain">{</span>
+  <span class="code-fn">"name"</span>: <span class="code-str">"{{ bio.name }}"</span>,
+  <span class="code-fn">"born"</span>: <span class="code-str">"{{ bio.born }}"</span>,
+  <span class="code-fn">"based"</span>: <span class="code-str">"{{ bio.based }}"</span>,
+  <span class="code-fn">"role"</span>: <span class="code-str">"{{ bio.role }}"</span>,
+  <span class="code-fn">"langs"</span>: [<template v-for="(l, i) in bio.langs" :key="l"><template v-if="i">, </template><span class="code-str">"{{ l }}"</span></template>]
+<span class="code-plain">}</span></pre>
     </section>
 
-    <section class="timeline-wrap">
-      <aside class="timeline-years">
-        <div class="stick">
-          <div class="comment" style="margin-bottom: 12px">{{ content?.ui?.labels?.chronos ?? 'chronos' }}</div>
-          <div
-            v-for="(t, i) in timeline"
-            :key="i"
-            class="yr"
-            :class="{ active: i === activeIdx }"
-          >{{ t.year }}</div>
-        </div>
-      </aside>
-
-      <div class="timeline-events">
-        <div
-          v-for="(t, i) in timeline"
-          :key="i"
-          class="tl-event reveal"
-          :class="{ current: i === timeline.length - 1, 'has-img': !!t.img }"
-          :data-idx="i"
-        >
-          <div class="node" />
-          <div class="card-inner">
-            <div
-              v-if="t.img"
-              class="thumb"
-              :style="{ backgroundImage: `url(${$url(t.img)})` }"
-            />
-            <div class="body">
-              <div class="head-row">
-                <span class="tag accent">{{ t.tag }}</span>
-                <span class="loc">◇ {{ t.loc }}</span>
-              </div>
-              <h3>{{ t.title }}</h3>
-              <p>{{ t.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <section class="log wrap" :aria-label="content.ui.labels.chronos">
+      <p class="huge title" aria-hidden="true">git log <span>--graph</span></p>
+      <GitGraph :commits="about.timeline" />
     </section>
-
-    <SiteFooter />
   </main>
 </template>
+
+<style scoped>
+.bio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; padding-block: clamp(48px, 9vh, 96px); }
+.bio .prose { font-size: clamp(18px, 1.6vw, 24px); }
+.bio .prose :deep(em) { color: var(--mint); }
+.title { font-size: clamp(44px, 9vw, 150px); padding-bottom: clamp(48px, 9vh, 96px); }
+.title span { color: var(--mint); white-space: nowrap; }
+@media (max-width: 860px) { .bio { grid-template-columns: minmax(0, 1fr); } }
+</style>

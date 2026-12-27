@@ -1,82 +1,78 @@
 <script setup lang="ts">
 const content = useSiteContent()
-const skills = computed(() => content.value?.skills ?? { legend: '', groups: [] })
-const totalItems = computed(() =>
-  skills.value.groups.reduce((a, g) => a + g.items.length, 0)
-)
+const skills = computed(() => content.value.skills)
+const ui = computed(() => content.value.ui.skills)
+const total = computed(() => skills.value.groups.reduce((a, g) => a + g.items.length, 0))
+const MAX = 8
 
-useHead({ title: () => `${content.value?.ui?.titles?.skills ?? 'Stack'} — Daniel Pereira` })
-useReveal()
-
-const lastUpdated = computed(() => content.value?.site?.lastUpdated ?? '—')
+const title = computed(() => `${content.value.ui.titles.skills} — Daniel Pereira`)
+const summary = computed(() => skills.value.groups.map(g => g.items.filter(i => i.core).map(i => i.n).join(', ')).join(', '))
+useSeoMeta({ title, description: summary, ogTitle: title, ogDescription: summary })
 </script>
 
 <template>
   <main class="page">
-    <header class="page-head reveal">
-      <SectionLabel num="02">{{ content?.ui?.labels?.stackToolbox ?? 'Stack / Toolbox' }}</SectionLabel>
+    <header class="head block">
+      <p class="cmd"><b>$ ls ~/stack --group --depth=2</b> # {{ total }} {{ ui.toolsTracked }}</p>
+      <GlyphText tag="h1" :text="`${ui.heading1}\n${ui.heading2}.`" on="blue" :max="25" />
+      <div class="head-text"><p>{{ ui.lastUpdated }} <b>{{ content.site.lastUpdated }}</b></p></div>
     </header>
 
-    <section class="skills-meta-head reveal">
-      <h1 style="font-family:var(--display); font-size:clamp(40px,7vw,72px); font-weight:700; letter-spacing:-0.035em; line-height:1; margin:0">
-        {{ content?.ui?.skills?.heading1 ?? 'what I' }}<br>
-        <span style="color:var(--paper-2)">{{ content?.ui?.skills?.heading2 ?? 'reach for' }}<span style="color:var(--neon)">.</span></span>
-      </h1>
-      <div class="meta">
-        <div>{{ content?.ui?.skills?.lastUpdated ?? 'last updated' }} <b>{{ lastUpdated }}</b></div>
-        <div>{{ totalItems }} {{ content?.ui?.skills?.toolsTracked ?? 'tools tracked' }}</div>
-      </div>
+    <section class="stack wrap">
+      <p class="legend"><span><i class="core" />{{ ui.core }}</span><span><i />{{ ui.used }}</span></p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">{{ ui.items }}</span></th>
+            <th scope="col" class="bars">{{ ui.experience }}</th>
+            <th scope="col" class="num">{{ ui.years }}</th>
+            <th scope="col" class="last">{{ ui.lastUsed }}</th>
+          </tr>
+        </thead>
+        <tbody v-for="g in skills.groups" :key="g.group">
+          <tr class="group"><th colspan="4" scope="rowgroup"><span class="huge">{{ g.group }}</span> <small>{{ g.items.length }} {{ ui.items }}</small></th></tr>
+          <tr v-for="s in g.items" :key="s.n" class="fill">
+            <th scope="row"><i :class="{ core: s.core }" />{{ s.n }}<span v-if="s.core" class="sr-only"> ({{ ui.core }})</span></th>
+            <td class="bars" aria-hidden="true"><span v-for="i in MAX" :key="i" :class="{ on: i <= s.yrs }" :style="{ '--i': i }" /></td>
+            <td class="num"><b>{{ s.yrs }}</b> {{ s.yrs === 1 ? ui.yr : ui.yrs }}</td>
+            <td class="last">{{ s.last }}</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
-
-    <section class="skills-table-wrap reveal">
-      <div class="skills-table">
-        <div class="bar-head">
-          <span><span class="prompt-c">$</span> ls ~/stack --group --depth=2</span>
-          <span>{{ skills.groups.length }} {{ content?.ui?.skills?.groups ?? 'groups' }}</span>
-        </div>
-
-        <div class="skills-legend">
-          <span>
-            <span class="key-core">●</span> {{ content?.ui?.skills?.core ?? 'core' }}
-            <span style="color:var(--paper-3); margin-left:8px">○ {{ content?.ui?.skills?.used ?? 'used' }}</span>
-          </span>
-          <span>{{ content?.ui?.skills?.experience ?? 'experience' }}</span>
-          <span style="text-align:right">{{ content?.ui?.skills?.years ?? 'years' }}</span>
-          <span style="text-align:right">{{ content?.ui?.skills?.lastUsed ?? 'last used' }}</span>
-        </div>
-
-        <div>
-          <div v-for="group in skills.groups" :key="group.group">
-            <div class="skills-group-head">
-              <span class="arr">▸</span>
-              <span class="name">{{ group.group }}</span>
-              <span>/ {{ group.items.length }} {{ content?.ui?.skills?.items ?? 'items' }}</span>
-              <span class="rule" />
-            </div>
-
-            <div class="skills-items">
-              <div v-for="s in group.items" :key="s.n" class="skills-row">
-                <span class="n">
-                  <span :class="['bullet', s.core ? 'core' : 'used']">{{ s.core ? '●' : '○' }}</span>
-                  {{ s.n }}
-                </span>
-                <span class="bars">
-                  <span v-for="i in Math.min(s.yrs, 8)" :key="i">▮</span>
-                </span>
-                <span class="yrs">{{ s.yrs }} {{ s.yrs === 1 ? (content?.ui?.skills?.yr ?? 'yr') : (content?.ui?.skills?.yrs ?? 'yrs') }}</span>
-                <span class="last">{{ s.last }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bar-foot">
-          <span><span class="prompt-c">$</span> <span class="blink">_</span></span>
-          <span>eof</span>
-        </div>
-      </div>
-    </section>
-
-    <SiteFooter />
   </main>
 </template>
+
+<style scoped>
+.head b { font-weight: 800; }
+.head .cmd b { font-weight: 400; }
+.stack { padding-block: 40px 80px; }
+.legend { display: flex; gap: 28px; }
+i { display: inline-block; width: .62em; height: 1.1em; margin-right: 14px; vertical-align: -.18em; background: var(--grey); }
+i.core { background: var(--yellow); }
+table { width: 100%; border-collapse: collapse; font-size: clamp(16px, 1.4vw, 21px); }
+th, td { text-align: left; font-weight: 400; padding: 10px 16px 10px 0; }
+thead th { color: var(--grey); font-size: 14px; }
+.group th { padding: 56px 0 16px; }
+.group .huge { font-size: clamp(36px, 6vw, 96px); color: var(--blue); }
+.group small { color: var(--grey); font-size: 14px; white-space: nowrap; }
+tbody th[scope="row"] { font-weight: 800; padding-left: 12px; width: 32%; }
+.num, .last { text-align: right; white-space: nowrap; }
+.num b { color: var(--mint); font-weight: 800; }
+.last { color: var(--grey); padding-right: 12px; }
+td.bars { white-space: nowrap; line-height: 1; }
+.bars span { display: inline-block; width: clamp(12px, 1.7vw, 26px); height: 1.35em; margin-right: 4px; background: var(--ink-2); vertical-align: middle; }
+.bars .on { background: linear-gradient(var(--mint), var(--mint)) 0 0 / 100% 100% no-repeat var(--ink-2); }
+.js .fill .on { background-size: 0 100%; }
+.js .fill.is-visible .on { background-size: 100% 100%; transition: background-size 0s calc(var(--i) * 60ms); }
+.fill:hover { background: var(--blue); }
+.fill:hover :is(th, td, b) { color: var(--ink); }
+.fill:hover i:not(.core) { background: var(--ink); }
+.fill:hover .bars span { background-color: rgb(11 13 18 / .25); }
+.fill:hover .bars .on { background-image: linear-gradient(var(--ink), var(--ink)); }
+@media (max-width: 700px) {
+  .bars { display: none; }
+  tbody th[scope="row"] { width: auto; padding-left: 0; }
+  .last { font-size: 14px; padding-right: 0; }
+}
+</style>

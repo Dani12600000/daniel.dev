@@ -156,8 +156,202 @@
   ],
   "projects": [
     {
+      "id": "reel-2027",
+      "title": "Happy 2027",
+      "subtitle": "A New Year reel written in code",
+      "tagline": "28 seconds of video where every frame is drawn by code.",
+      "year": "2026",
+      "role": "Idea · made with Claude (AI)",
+      "timeline": "28 s",
+      "stack": [
+        "Canvas 2D",
+        "JavaScript",
+        "Python",
+        "FFmpeg"
+      ],
+      "tag": "motion",
+      "img": null,
+      "video": "/reel/reel-2027.en.mp4",
+      "poster": "/reel/reel-2027-poster.en.webp",
+      "desc": "A vertical New Year reel made only with code: 840 frames drawn in Canvas 2D and original music synthesised in Python.",
+      "links": {
+        "github": null,
+        "live": null
+      },
+      "caseStudy": {
+        "sections": [
+          {
+            "num": "01",
+            "title": "Idea",
+            "body": "Close 2026 and open 2027 with everyday tools: a terminal, a git log, a git diff and a git push. Everything on screen is text, colour and a cursor."
+          },
+          {
+            "num": "02",
+            "title": "How it was made",
+            "body": "A single function, render(t), takes the second and draws the whole frame in Canvas 2D. There was no video editor: the frames leave the browser one by one and FFmpeg joins them with the music.",
+            "code": {
+              "lang": "js",
+              "filename": "reel-source.html",
+              "tokens": [
+                {
+                  "t": "const",
+                  "c": "keyword"
+                },
+                {
+                  "t": " blink=t=>(t%",
+                  "c": "plain"
+                },
+                {
+                  "t": "1",
+                  "c": "num"
+                },
+                {
+                  "t": ")<",
+                  "c": "plain"
+                },
+                {
+                  "t": ".55",
+                  "c": "num"
+                },
+                {
+                  "t": ";\n",
+                  "c": "plain"
+                },
+                {
+                  "t": "function",
+                  "c": "keyword"
+                },
+                {
+                  "t": " ",
+                  "c": "plain"
+                },
+                {
+                  "t": "cursor",
+                  "c": "fn"
+                },
+                {
+                  "t": "(x,y,size,col=PAPER,on=",
+                  "c": "plain"
+                },
+                {
+                  "t": "true",
+                  "c": "keyword"
+                },
+                {
+                  "t": "){",
+                  "c": "plain"
+                },
+                {
+                  "t": "if",
+                  "c": "keyword"
+                },
+                {
+                  "t": "(on){g.fillStyle=col;g.",
+                  "c": "plain"
+                },
+                {
+                  "t": "fillRect",
+                  "c": "fn"
+                },
+                {
+                  "t": "(x,y-size*",
+                  "c": "plain"
+                },
+                {
+                  "t": ".82",
+                  "c": "num"
+                },
+                {
+                  "t": ",size*",
+                  "c": "plain"
+                },
+                {
+                  "t": ".56",
+                  "c": "num"
+                },
+                {
+                  "t": ",size*",
+                  "c": "plain"
+                },
+                {
+                  "t": "1.04",
+                  "c": "num"
+                },
+                {
+                  "t": ")}}\nwindow.frame=(i,q=",
+                  "c": "plain"
+                },
+                {
+                  "t": ".92",
+                  "c": "num"
+                },
+                {
+                  "t": ")=>{",
+                  "c": "plain"
+                },
+                {
+                  "t": "render",
+                  "c": "fn"
+                },
+                {
+                  "t": "(i/",
+                  "c": "plain"
+                },
+                {
+                  "t": "30",
+                  "c": "num"
+                },
+                {
+                  "t": ");",
+                  "c": "plain"
+                },
+                {
+                  "t": "return",
+                  "c": "keyword"
+                },
+                {
+                  "t": " cv.",
+                  "c": "plain"
+                },
+                {
+                  "t": "toDataURL",
+                  "c": "fn"
+                },
+                {
+                  "t": "(",
+                  "c": "plain"
+                },
+                {
+                  "t": "'image/jpeg'",
+                  "c": "str"
+                },
+                {
+                  "t": ",q)};",
+                  "c": "plain"
+                }
+              ]
+            }
+          },
+          {
+            "num": "03",
+            "title": "Numbers",
+            "bullets": [
+              "28 seconds, 840 frames at 30 fps.",
+              "Original music at 120 BPM, synthesised in Python.",
+              "Every frame is drawn by a render(t) function.",
+              "No video editor."
+            ]
+          },
+          {
+            "num": "04",
+            "title": "Credit",
+            "body": "The idea is mine. The reel was made with Claude, an AI by Anthropic."
+          }
+        ]
+      }
+    },
+    {
       "id": "office-showdown",
-      "n": "01",
       "title": "Office Showdown",
       "subtitle": "Real-time tournament + game show platform for office events",
       "tagline": "Healthy competition between colleagues, on the office projector.",
@@ -219,7 +413,7 @@
                 },
                 {
                   "t": "'jogar_ppt'",
-                  "c": "plain"
+                  "c": "str"
                 },
                 {
                   "t": ", {\n",
@@ -282,7 +476,6 @@
     },
     {
       "id": "movemaster",
-      "n": "02",
       "title": "Movemaster",
       "subtitle": "Chess assistant — desktop app with move analysis",
       "tagline": "Real-time chess analysis, on your screen.",
@@ -419,7 +612,6 @@
     },
     {
       "id": "terminator",
-      "n": "03",
       "title": "Terminator",
       "subtitle": "Termo (Portuguese Wordle) solver",
       "tagline": "Entropy-driven Portuguese word solver.",
@@ -552,7 +744,6 @@
     },
     {
       "id": "pap",
-      "n": "04",
       "title": "Industries Manager",
       "subtitle": "PAP — Windows desktop business management app",
       "tagline": "Industry, client and staff management in a Windows app.",
@@ -620,7 +811,7 @@
                 },
                 {
                   "t": "\"Good morning, \"",
-                  "c": "plain"
+                  "c": "str"
                 },
                 {
                   "t": " & ",
@@ -656,7 +847,7 @@
                 },
                 {
                   "t": "\"Good afternoon, \"",
-                  "c": "plain"
+                  "c": "str"
                 },
                 {
                   "t": " & ",
@@ -694,7 +885,6 @@
     },
     {
       "id": "weebly",
-      "n": "05",
       "title": "First Website",
       "subtitle": "5th grade — still online",
       "tagline": "The one that started it all.",
@@ -950,7 +1140,8 @@
         "desc": "Born in Lisbon.",
         "loc": "Lisbon, PT",
         "tag": "origin",
-        "img": null
+        "img": null,
+        "type": "origin"
       },
       {
         "year": "2010 – 2015",
@@ -958,7 +1149,8 @@
         "desc": "Primary Education (1st – 4th Grade).",
         "loc": "Lisbon, PT",
         "tag": "school",
-        "img": "/assets/escola_caselas.webp"
+        "img": "/assets/escola_caselas.webp",
+        "type": "school"
       },
       {
         "year": "2015 – 2019",
@@ -966,7 +1158,8 @@
         "desc": "Middle School (5th – 8th).",
         "loc": "Restelo, Lisbon",
         "tag": "school",
-        "img": "/assets/escola_paula_vicente.webp"
+        "img": "/assets/escola_paula_vicente.webp",
+        "type": "school"
       },
       {
         "year": "2019 – 2020",
@@ -974,7 +1167,8 @@
         "desc": "9th Grade.",
         "loc": "Restelo, Lisbon",
         "tag": "school",
-        "img": "/assets/escola_restelo.webp"
+        "img": "/assets/escola_restelo.webp",
+        "type": "school"
       },
       {
         "year": "2020 – 2023",
@@ -982,7 +1176,8 @@
         "desc": "High School — IT Technician. Completed PAP + 2 internships at Câmara Municipal de Abrantes.",
         "loc": "Abrantes",
         "tag": "high school",
-        "img": "/assets/escola_dr_solano_abreu.webp"
+        "img": "/assets/escola_dr_solano_abreu.webp",
+        "type": "secondary"
       },
       {
         "year": "2023 – 2025",
@@ -990,7 +1185,8 @@
         "desc": "Higher Ed in Computer Programming. Planned Germany internship, landed back at CMA for a 3rd successful run.",
         "loc": "Abrantes",
         "tag": "higher ed",
-        "img": "/assets/ESTA_Abrantes.jpg"
+        "img": "/assets/ESTA_Abrantes.jpg",
+        "type": "higher"
       },
       {
         "year": "2025 – 2026",
@@ -998,7 +1194,9 @@
         "desc": "Full Stack Developer at SkillTech providing services to the IT Division of Abrantes. Projects: Abrantes360, Entity Management, tourism platform, ETL pipelines, Keycloak, and more.",
         "loc": "Abrantes",
         "tag": "work",
-        "img": null
+        "img": null,
+        "type": "work",
+        "branch": true
       },
       {
         "year": "2026 — now",
@@ -1006,7 +1204,8 @@
         "desc": "Left SkillTech, applied and got accepted at Instituto Politécnico de Tomar. Now studying Computer Engineering.",
         "loc": "Tomar",
         "tag": "higher ed",
-        "img": null
+        "img": null,
+        "type": "higher"
       }
     ]
   },
@@ -1097,14 +1296,18 @@
       "message": "message",
       "messagePlaceholder": "Hey Daniel,\n\n// your message here",
       "send": "send",
-      "sent": "sent ✓"
+      "sent": "draft opened in your email app",
+      "copy": "copy",
+      "copied": "copied ✓",
+      "pushing": "preparing…",
+      "sentNote": "You just need to press send in your email app."
     },
     "work": {
       "label": "Work",
       "projectsCount": "{n} projects",
       "heading1": "things I've",
       "heading2": "shipped",
-      "paragraph": "A running log. Hobbyist tools, school projects, and things that solve small annoyances. Hover to preview — click for a write-up.",
+      "paragraph": "A running log. Hobby tools, school projects, and things that solve small annoyances.",
       "caseStudy": "CASE STUDY",
       "role": "role",
       "timeline": "timeline",
@@ -1112,7 +1315,67 @@
       "link": "link",
       "fig": "fig.01 / product mark",
       "contents": "contents",
-      "liveLink": "live"
+      "liveLink": "live",
+      "open": "view project",
+      "imageAlt": "{name} logo"
+    },
+    "nav": {
+      "main": "Main navigation",
+      "menu": "menu",
+      "close": "close",
+      "terminal": "terminal",
+      "openTerminal": "Open terminal",
+      "skip": "skip to content",
+      "language": "Language"
+    },
+    "music": {
+      "play": "Play the lo-fi radio",
+      "pause": "Pause the lo-fi radio"
+    },
+    "reel": {
+      "label": "Reel",
+      "line1": "The old year closed with a git push.",
+      "line2": "28 seconds written in code, frame by frame.",
+      "cta": "how it was made",
+      "soundOn": "sound on",
+      "soundOff": "sound off",
+      "play": "play",
+      "pause": "pause",
+      "video": "Happy 2027 reel"
+    },
+    "error": {
+      "title": "not found",
+      "text": "This page does not exist, or it has moved.",
+      "home": "back to the start"
+    },
+    "terminal": {
+      "title": "Terminal",
+      "welcome": "Welcome. Type 'help' to see the commands.",
+      "hint": "tab completes · ↑↓ history · esc closes",
+      "input": "Command",
+      "unknown": "command not found: {cmd}. Type 'help'.",
+      "noProject": "there is no project '{name}'. List them with 'ls work'.",
+      "usageOpen": "usage: open <project>",
+      "usageLang": "usage: lang pt|en",
+      "opening": "opening {name}…",
+      "playing": "playing the reel, with sound…",
+      "langSet": "language: English",
+      "help": {
+        "help": "show this list",
+        "ls work": "list the projects",
+        "open <project>": "open a project",
+        "git log": "show the journey",
+        "play reel": "play the New Year reel",
+        "contact": "open the contact page",
+        "lang pt|en": "change the language",
+        "clear": "clear the screen",
+        "exit": "close the terminal"
+      }
+    },
+    "hero": {
+      "lastPush": "last push",
+      "now": "just now",
+      "ago": "{t} ago"
     }
   }
 }

@@ -1,312 +1,186 @@
 <script setup lang="ts">
 const content = useSiteContent()
-const hero = computed(() => content.value?.hero ?? ({} as any))
-const now = computed(() => content.value?.nowCard ?? ({} as any))
-const term = computed(() => content.value?.terminalCard ?? ({} as any))
-const projects = computed(() => (content.value?.projects ?? []).slice(0, 3))
+const hero = computed(() => content.value.hero)
+const now = computed(() => content.value.nowCard)
+const term = computed(() => content.value.terminalCard)
+const ui = computed(() => content.value.ui)
+const reel = computed(() => content.value.projects.find(p => p.video))
+const selected = computed(() => content.value.projects.filter(p => !p.video).slice(0, 3))
+const BLOCKS = ['var(--coral)', 'var(--yellow)', 'var(--blue)']
 
-const locale = useLocale()
+const today = useToday()
+const year = computed(() => Number(today.value.slice(0, 4)))
+const { $openCal } = useNuxtApp()
 
-const { data: githubRepo } = await useFetch<any>('https://api.github.com/repos/Dani12600000/daniel.dev', {
-  headers: { 'User-Agent': 'daniel-dev-portfolio' },
-  server: false
+useSeoMeta({
+  title: () => content.value.site.title,
+  description: () => content.value.site.description,
+  ogTitle: () => content.value.site.title,
+  ogDescription: () => content.value.site.description,
 })
 
-const dynamicMeta = computed(() => {
-  if (!githubRepo.value?.pushed_at) return now.value?.meta
-  
-  const diff = Date.now() - new Date(githubRepo.value.pushed_at).getTime()
-  const mins = Math.floor(diff / 60000)
-  const hours = Math.floor(mins / 60)
-  const days = Math.floor(hours / 24)
-
-  const isPt = locale.value === 'pt'
-
-  let str = ''
-  if (days > 0) {
-    str = isPt ? `há ${days}d` : `${days}d ago`
-  } else if (hours > 0) {
-    str = isPt ? `há ${hours}h` : `${hours}h ago`
-  } else if (mins > 0) {
-    str = isPt ? `há ${mins}m` : `${mins}m ago`
-  } else {
-    str = isPt ? 'agora mesmo' : 'just now'
-  }
-
-  const prefix = isPt ? 'último push' : 'last pushed'
-  return `${prefix} · ${str}`
+// First visit of the session: the name assembles itself from a lone cursor.
+const enter = ref<'burst' | 'write'>('write')
+onBeforeMount(() => {
+  if (document.documentElement.classList.contains('intro')) enter.value = 'burst'
 })
+const entered = () => {
+  document.documentElement.classList.remove('intro')
+  try { sessionStorage.setItem('dd.intro', '1') } catch { /* private mode */ }
+}
 
-useHead({
-  title: () => content.value?.site?.title ?? 'Daniel Pereira',
-})
-
-const typed = ref('')
-const typedEl = ref<HTMLElement | null>(null)
-let typingTimer: number | undefined
-let typedObserver: IntersectionObserver | null = null
-
-const runTypedAnimation = () => {
-  const full: string = hero.value?.typedLine ?? ''
-  if (!full) return
-  if (typingTimer) window.clearInterval(typingTimer)
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (prefersReduced) { typed.value = full; return }
-  typed.value = ''
+// The prompt types the line once, and again when the language changes it.
+const typed = ref(hero.value.typedLine as string)
+let typing: number | undefined
+const type = () => {
+  window.clearInterval(typing)
+  const full: string = hero.value.typedLine
+  if (prefersReducedMotion()) { typed.value = full; return }
   let i = 0
-  typingTimer = window.setInterval(() => {
-    i++
-    typed.value = full.slice(0, i)
-    if (i >= full.length) {
-      window.clearInterval(typingTimer)
-      typingTimer = undefined
-    }
+  typed.value = ''
+  typing = window.setInterval(() => {
+    typed.value = full.slice(0, ++i)
+    if (i >= full.length) window.clearInterval(typing)
   }, 35)
 }
+onMounted(type)
+watch(() => hero.value.typedLine, type)
+onBeforeUnmount(() => window.clearInterval(typing))
 
-const terminalLines = ref<any[]>((term.value?.lines ?? []).map((l: any) => ({ ...l })))
-const termEl = ref<HTMLElement | null>(null)
-let termTimer: number | undefined
-let termObserver: IntersectionObserver | null = null
-let termHasAnimated = false
-
-const populateTerminalInstantly = () => {
-  const lines = term.value?.lines ?? []
-  terminalLines.value = lines.map((l: any) => ({ ...l }))
-}
-
-const runTerminalAnimation = () => {
-  const lines = term.value?.lines ?? []
-  if (!lines.length) return
-  if (termTimer) window.clearTimeout(termTimer)
-  termHasAnimated = true
-  
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (prefersReduced) { 
-    populateTerminalInstantly()
-    return 
-  }
-  
-  terminalLines.value = []
-  let lineIdx = 0
-  let charIdx = 0
-  
-  const typeChar = () => {
-    if (lineIdx >= lines.length) return
-    const currentLine = lines[lineIdx]
-    
-    if (currentLine.prompt) {
-      if (charIdx === 0) {
-        terminalLines.value.push({ prompt: true, text: '', cursor: true })
-      }
-      
-      const currentText = currentLine.text
-      if (charIdx < currentText.length) {
-        terminalLines.value[lineIdx].text += currentText[charIdx]
-        charIdx++
-        termTimer = window.setTimeout(typeChar, 40)
-      } else {
-        terminalLines.value[lineIdx].cursor = false
-        lineIdx++
-        charIdx = 0
-        termTimer = window.setTimeout(typeChar, 200)
-      }
-    } else {
-      terminalLines.value.push({ ...currentLine, cursor: currentLine.cursor })
-      lineIdx++
-      charIdx = 0
-      termTimer = window.setTimeout(typeChar, 450)
-    }
-  }
-  
-  typeChar()
-}
-
-onMounted(() => {
-  // Immediately populate terminal lines so they're never empty on load
-  populateTerminalInstantly()
-
-  if (typedEl.value) {
-    typedObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          runTypedAnimation()
-          typedObserver?.disconnect()
-        }
-      })
-    }, { threshold: 0.4 })
-    typedObserver.observe(typedEl.value)
-  }
-
-  if (termEl.value) {
-    termObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          runTerminalAnimation()
-          termObserver?.disconnect()
-        }
-      })
-    }, { threshold: 0.4 })
-    termObserver.observe(termEl.value)
-  }
+const { data: repo } = await useFetch<{ pushed_at?: string }>('https://api.github.com/repos/Dani12600000/daniel.dev', { server: false, lazy: true })
+const lastPush = computed(() => {
+  if (!repo.value?.pushed_at) return ''
+  const mins = Math.floor((Date.now() - new Date(repo.value.pushed_at).getTime()) / 60000)
+  const t = mins >= 1440 ? `${Math.floor(mins / 1440)}d` : mins >= 60 ? `${Math.floor(mins / 60)}h` : mins > 0 ? `${mins}m` : ''
+  return `${ui.value.hero.lastPush} · ${t ? ui.value.hero.ago.replace('{t}', t) : ui.value.hero.now}`
 })
 
-// Track whether first load has happened
-let hasLoaded = false
-
-// When content changes, update animated elements (handles first load + text changes)
-watch(content, (newContent) => {
-  if (!newContent) return
-
-  if (!hasLoaded) {
-    // First load — populate terminal instantly, IntersectionObserver will animate both
-    hasLoaded = true
-    populateTerminalInstantly()
-    return
-  }
-
-  // Content changed (e.g. language switch) — replay animations
-  if (typedEl.value && isElementInViewport(typedEl.value)) {
-    runTypedAnimation()
-  } else {
-    typed.value = newContent.hero?.typedLine ?? ''
-  }
-
-  if (termEl.value && isElementInViewport(termEl.value)) {
-    runTerminalAnimation()
-  } else {
-    populateTerminalInstantly()
-  }
-}, { immediate: true })
-
-const isElementInViewport = (el: HTMLElement) => {
-  const r = el.getBoundingClientRect()
-  return r.top < window.innerHeight && r.bottom > 0
-}
-
-onBeforeUnmount(() => {
-  if (typingTimer) window.clearInterval(typingTimer)
-  typedObserver?.disconnect()
-  if (termTimer) window.clearTimeout(termTimer)
-  termObserver?.disconnect()
+// `whoami` and friends, as command/answer pairs.
+const answers = computed(() => {
+  const lines = term.value.lines as { prompt: boolean; text: string }[]
+  return lines.flatMap((l, i) => (l.prompt ? [{ cmd: l.text, out: lines[i + 1]?.text ?? '' }] : []))
 })
-
-useReveal()
-const { $openCal } = useNuxtApp()
 </script>
 
 <template>
   <main class="page">
-    <section class="hero">
-      <div class="guides" />
-      <div class="hero-grid">
-        <div>
-          <div class="eyebrow reveal" style="margin-bottom:32px">
-            <span class="diamond">◆</span>{{ hero.eyebrow }}
-          </div>
-
-          <h1 class="reveal">
-            {{ hero.firstName }}<br>
-            {{ hero.lastName }}<span class="dot">.</span><br>
-            <span class="muted">{{ hero.titleLine1 }}</span><br>
-            <span class="muted title-with-cursor">{{ hero.titleLine2 }}</span>
-          </h1>
-
-          <p class="lede reveal" v-html="hero.paragraph" />
-
-          <div class="cta-row reveal">
-            <NuxtLink v-if="hero.primaryCta" :to="hero.primaryCta.href" class="btn primary" data-cursor-hover>
-              {{ hero.primaryCta.label }} <span>→</span>
-            </NuxtLink>
-            <button
-              v-if="hero.secondaryCta"
-              class="btn"
-              data-cursor-hover
-              @click="hero.secondaryCta.action === 'call' ? $openCal() : $router.push(hero.secondaryCta.href)"
-            >
-              {{ hero.secondaryCta.label }}
-            </button>
-          </div>
-
-          <div ref="typedEl" class="typed-line reveal">
-            <span class="chevron">&gt; </span>
-            <span class="typed">{{ typed }}</span>
-            <span class="blink" style="color: var(--neon)">|</span>
+    <section class="hero wrap">
+      <p class="cmd eyebrow"># {{ hero.eyebrow }}</p>
+      <GlyphText tag="h1" :text="`${hero.firstName}\n${hero.lastName}`" :max="31" :enter="enter" @entered="entered" />
+      <div class="under">
+        <p class="line"><span class="ps">daniel@{{ year }}:~$</span> <span class="typed no-scramble"><span class="sr-only">{{ hero.typedLine }}</span><span aria-hidden="true">{{ typed }}</span></span><span class="cur" aria-hidden="true" /></p>
+        <p class="role huge">{{ hero.titleLine1 }} {{ hero.titleLine2 }}</p>
+        <div class="intro-text">
+          <p class="prose" v-html="hero.paragraph" />
+          <div class="cta">
+            <NuxtLink :to="hero.primaryCta.href" class="btn primary">{{ hero.primaryCta.label }} →</NuxtLink>
+            <button type="button" class="btn" @click="$openCal()">{{ hero.secondaryCta.label }}</button>
           </div>
         </div>
-
-        <aside class="right-rail reveal">
-          <div class="card">
-            <div class="dots-tr">
-              <span /><span /><span class="live" />
-            </div>
-            <div class="comment" style="margin-bottom:12px">{{ now.label }}</div>
-            <div class="card-title">
-              <span class="arrow">▸</span> {{ now.title }}
-            </div>
-            <div class="card-sub">
-              <ClientOnly>{{ dynamicMeta }}<template #fallback>{{ now.meta }}</template></ClientOnly>
-            </div>
-
-            <div class="divider" style="margin:16px 0" />
-
-            <div class="comment" style="margin-bottom:12px">{{ now.systemLabel || 'system' }}</div>
-            <div v-for="(row, i) in now.system" :key="i" class="row">
-              <span>{{ row.k }}</span>
-              <span class="v" :class="row.color">{{ row.v }}</span>
-            </div>
-          </div>
-
-          <div ref="termEl" class="term-card">
-            <div class="term-head">
-              <span>{{ term.file }}</span>
-              <span>{{ term.shell }}</span>
-            </div>
-            <div class="term-body">
-              <template v-for="(line, i) in terminalLines" :key="i">
-                <div v-if="line.prompt">
-                  <span class="prompt-c">$</span> {{ line.text }}<span v-if="line.cursor" class="blink">_</span>
-                </div>
-                <div v-else :class="['out', { cyan: line.color === 'cyan' }]">
-                  {{ line.text }}<span v-if="line.cursor" class="blink">_</span>
-                </div>
-              </template>
-            </div>
-          </div>
-        </aside>
       </div>
     </section>
 
-    <section class="selected-work">
-      <SectionLabel num="01">{{ content?.ui?.labels?.selectedWork ?? 'Selected Work' }}</SectionLabel>
-      <div class="sw-grid">
-        <NuxtLink
-          v-for="(p, i) in projects"
-          :key="p.id"
-          :to="`/work/${p.id}`"
-          class="sw-card reveal"
-          data-cursor-hover
-        >
-          <div
-            class="thumb"
-            :style="p.img
-              ? { background: `#0b0d10 url(${$url(p.img)}) center/contain no-repeat` }
-              : { background: 'repeating-linear-gradient(135deg, #12141a 0 8px, #0e1014 8px 16px)' }"
-          >
-            <span class="idx">0{{ i + 1 }}</span>
-          </div>
-          <div class="meta-line">
-            <div class="title-row">
-              <span class="name">{{ p.title }}</span>
-              <span style="color: var(--paper-2); font-size: 11px">→</span>
-            </div>
-            <div class="desc">{{ p.desc }}</div>
-            <span class="tag">{{ p.tag }}</span>
-          </div>
-        </NuxtLink>
+    <section class="strip">
+      <div class="now">
+        <h2>{{ now.label }}</h2>
+        <p class="big">{{ now.title }}</p>
+        <p v-if="lastPush">{{ lastPush }}</p>
       </div>
+      <dl>
+        <div v-for="row in now.system" :key="row.k"><dt>{{ row.k }}</dt><dd>{{ row.v }}</dd></div>
+      </dl>
+      <dl>
+        <div v-for="a in answers" :key="a.cmd"><dt>$ {{ a.cmd }}</dt><dd>{{ a.out }}</dd></div>
+      </dl>
     </section>
 
-    <SiteFooter />
+    <section aria-labelledby="selected">
+      <h2 id="selected" class="cmd wrap label"><b>$ ls work/ | head -3</b> # {{ ui.labels.selectedWork }}</h2>
+      <NuxtLink
+        v-for="(p, i) in selected"
+        :key="p.id"
+        :to="`/work/${p.id}`"
+        class="block work wipe"
+        :style="{ '--c': BLOCKS[i] }"
+      >
+        <span class="n" aria-hidden="true">{{ i + 1 }}</span>
+        <div class="info">
+          <h3 class="huge">{{ p.title }}</h3>
+          <p>{{ p.subtitle }}</p>
+          <p class="facts">{{ p.year }} · {{ p.stack.join(' · ') }}</p>
+        </div>
+        <img v-if="p.img" :src="$url(p.img)" :alt="ui.work.imageAlt.replace('{name}', p.title)" width="360" height="360" loading="lazy" decoding="async">
+      </NuxtLink>
+    </section>
+
+    <section v-if="reel" class="reel wrap" aria-labelledby="reel">
+      <div class="reel-text">
+        <p class="cmd"><b>$ play reel</b></p>
+        <h2 id="reel" class="huge wipe"><span class="from">{{ year - 1 }}</span> <span class="to">→&nbsp;{{ year }}</span></h2>
+        <p class="line1">{{ ui.reel.line1 }}</p>
+        <p class="line1">{{ ui.reel.line2 }}</p>
+        <NuxtLink :to="`/work/${reel.id}`" class="btn primary">{{ ui.reel.cta }} →</NuxtLink>
+        <p class="cmd">{{ reel.role }}</p>
+      </div>
+      <ReelPlayer class="player" :video="reel.video" :poster="reel.poster" />
+    </section>
   </main>
 </template>
+
+<style scoped>
+.hero { min-height: calc(100svh - var(--bar)); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding-block: 24px clamp(20px, 4vh, 48px); }
+.under { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 64px; align-items: end; }
+.line { grid-column: 1 / -1; font-size: clamp(14px, 1.25vw, 18px); overflow-wrap: anywhere; }
+.ps { color: var(--mint); }
+.role { font-size: clamp(34px, 4.6vw, 76px); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+.strip { background: var(--paper); color: var(--ink); display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 32px 64px; padding: 36px var(--x); }
+.strip h2, .strip dt { font-size: 14px; font-weight: 400; }
+.strip .big { font-weight: 800; font-size: clamp(20px, 1.9vw, 30px); line-height: 1.2; margin: 6px 0 10px; text-wrap: balance; }
+.strip dl { display: grid; gap: 10px; align-content: start; }
+.strip dl div { display: flex; justify-content: space-between; gap: 20px; }
+.strip dd { font-weight: 800; text-align: right; }
+
+.label { padding-block: 56px 20px; font-weight: 400; }
+.work {
+  display: grid; grid-template-columns: clamp(48px, 9vw, 150px) minmax(0, 1fr) clamp(140px, 24vw, 360px); align-items: center; gap: 0 32px;
+  min-height: clamp(300px, 52vh, 520px); padding: 32px var(--x);
+  background: linear-gradient(var(--paper), var(--paper)) 0 0 / 0 100% no-repeat var(--c); transition: background-size .32s steps(12);
+}
+.work:hover, .work:focus-visible { background-size: 100% 100%; }
+.work .n { font-weight: 800; font-size: clamp(40px, 7vw, 120px); line-height: 1; }
+.work h3 { font-size: clamp(44px, 9vw, 150px); }
+.work p { font-size: clamp(16px, 1.5vw, 22px); line-height: 1.35; margin-top: 18px; max-width: 46ch; }
+.work .facts { font-size: 14px; margin-top: 10px; max-width: none; }
+.work img { width: 100%; height: auto; }
+
+.reel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(420px, 44svh)); gap: 40px 80px; align-items: center; padding-block: clamp(56px, 12vh, 140px); }
+.reel h2 { font-size: clamp(64px, 11.5vw, 190px); line-height: .9; margin: 20px 0 32px; width: fit-content; }
+.from { display: block; color: var(--coral); }
+.to { display: block; color: var(--mint); }
+.line1 { font-size: clamp(17px, 1.6vw, 24px); line-height: 1.4; max-width: 40ch; }
+.reel .btn { margin: 28px 0 20px; }
+
+@media (max-width: 900px) {
+  .under, .strip, .reel { grid-template-columns: minmax(0, 1fr); }
+  .hero { min-height: 0; justify-content: flex-start; gap: 28px; padding-bottom: 56px; }
+  .cta .btn { flex: 1; }
+  .work { grid-template-columns: minmax(0, 1fr) 96px; gap: 20px; min-height: 0; padding-block: 36px; align-items: start; }
+  .work .n { display: none; }
+  .work .info { display: contents; }
+  .work h3 { grid-column: 1 / -1; font-size: clamp(38px, 14vw, 110px); }
+  .work p { margin: 0; }
+  .work .facts { grid-column: 1; margin: 0; }
+  .work img { grid-column: 2; grid-row: 2 / span 2; }
+  .reel { padding-inline: 0; padding-bottom: 0; }
+  .reel-text { padding-inline: var(--x); }
+}
+</style>
+
+<style>
+/* While the name is about to assemble itself, the page waits with it (1.5 s at most). */
+.intro .hero .glyph-text { color: transparent; }
+.intro .hero :is(.under, .eyebrow) { opacity: 0; }
+.hero :is(.under, .eyebrow) { transition: opacity .2s; }
+</style>

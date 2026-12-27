@@ -156,8 +156,202 @@
   ],
   "projects": [
     {
+      "id": "reel-2027",
+      "title": "Feliz 2027",
+      "subtitle": "Reel de Ano Novo escrito em código",
+      "tagline": "28 segundos de vídeo em que cada frame é desenhado por código.",
+      "year": "2026",
+      "role": "Ideia · criado com Claude (IA)",
+      "timeline": "28 s",
+      "stack": [
+        "Canvas 2D",
+        "JavaScript",
+        "Python",
+        "FFmpeg"
+      ],
+      "tag": "motion",
+      "img": null,
+      "video": "/reel/reel-2027.pt.mp4",
+      "poster": "/reel/reel-2027-poster.pt.webp",
+      "desc": "Um reel vertical de Ano Novo feito só com código: 840 frames desenhados em Canvas 2D e música original sintetizada em Python.",
+      "links": {
+        "github": null,
+        "live": null
+      },
+      "caseStudy": {
+        "sections": [
+          {
+            "num": "01",
+            "title": "Ideia",
+            "body": "Fechar 2026 e abrir 2027 com as ferramentas de todos os dias: um terminal, um git log, um git diff e um git push. Tudo o que aparece no vídeo é texto, cor e um cursor."
+          },
+          {
+            "num": "02",
+            "title": "Como foi feito",
+            "body": "Uma única função, render(t), recebe o segundo e desenha o frame inteiro em Canvas 2D. Não houve editor de vídeo: os frames saem do browser um a um e o FFmpeg junta-os com a música.",
+            "code": {
+              "lang": "js",
+              "filename": "reel-source.html",
+              "tokens": [
+                {
+                  "t": "const",
+                  "c": "keyword"
+                },
+                {
+                  "t": " blink=t=>(t%",
+                  "c": "plain"
+                },
+                {
+                  "t": "1",
+                  "c": "num"
+                },
+                {
+                  "t": ")<",
+                  "c": "plain"
+                },
+                {
+                  "t": ".55",
+                  "c": "num"
+                },
+                {
+                  "t": ";\n",
+                  "c": "plain"
+                },
+                {
+                  "t": "function",
+                  "c": "keyword"
+                },
+                {
+                  "t": " ",
+                  "c": "plain"
+                },
+                {
+                  "t": "cursor",
+                  "c": "fn"
+                },
+                {
+                  "t": "(x,y,size,col=PAPER,on=",
+                  "c": "plain"
+                },
+                {
+                  "t": "true",
+                  "c": "keyword"
+                },
+                {
+                  "t": "){",
+                  "c": "plain"
+                },
+                {
+                  "t": "if",
+                  "c": "keyword"
+                },
+                {
+                  "t": "(on){g.fillStyle=col;g.",
+                  "c": "plain"
+                },
+                {
+                  "t": "fillRect",
+                  "c": "fn"
+                },
+                {
+                  "t": "(x,y-size*",
+                  "c": "plain"
+                },
+                {
+                  "t": ".82",
+                  "c": "num"
+                },
+                {
+                  "t": ",size*",
+                  "c": "plain"
+                },
+                {
+                  "t": ".56",
+                  "c": "num"
+                },
+                {
+                  "t": ",size*",
+                  "c": "plain"
+                },
+                {
+                  "t": "1.04",
+                  "c": "num"
+                },
+                {
+                  "t": ")}}\nwindow.frame=(i,q=",
+                  "c": "plain"
+                },
+                {
+                  "t": ".92",
+                  "c": "num"
+                },
+                {
+                  "t": ")=>{",
+                  "c": "plain"
+                },
+                {
+                  "t": "render",
+                  "c": "fn"
+                },
+                {
+                  "t": "(i/",
+                  "c": "plain"
+                },
+                {
+                  "t": "30",
+                  "c": "num"
+                },
+                {
+                  "t": ");",
+                  "c": "plain"
+                },
+                {
+                  "t": "return",
+                  "c": "keyword"
+                },
+                {
+                  "t": " cv.",
+                  "c": "plain"
+                },
+                {
+                  "t": "toDataURL",
+                  "c": "fn"
+                },
+                {
+                  "t": "(",
+                  "c": "plain"
+                },
+                {
+                  "t": "'image/jpeg'",
+                  "c": "str"
+                },
+                {
+                  "t": ",q)};",
+                  "c": "plain"
+                }
+              ]
+            }
+          },
+          {
+            "num": "03",
+            "title": "Números",
+            "bullets": [
+              "28 segundos, 840 frames a 30 fps.",
+              "Música original a 120 BPM, sintetizada em Python.",
+              "Cada frame é desenhado por uma função render(t).",
+              "Sem editor de vídeo."
+            ]
+          },
+          {
+            "num": "04",
+            "title": "Crédito",
+            "body": "A ideia é minha. O reel foi criado com o Claude, uma IA da Anthropic."
+          }
+        ]
+      }
+    },
+    {
       "id": "office-showdown",
-      "n": "01",
       "title": "Office Showdown",
       "subtitle": "Torneios + game show para eventos de escritório — em tempo real",
       "tagline": "Competitividade saudável entre colegas, no projetor da sala.",
@@ -219,7 +413,7 @@
                 },
                 {
                   "t": "'jogar_ppt'",
-                  "c": "plain"
+                  "c": "str"
                 },
                 {
                   "t": ", {\n",
@@ -282,7 +476,6 @@
     },
     {
       "id": "movemaster",
-      "n": "02",
       "title": "Movemaster",
       "subtitle": "Assistente de xadrez — app desktop com análise de jogadas",
       "tagline": "Análise de xadrez em tempo real, no próprio ecrã.",
@@ -419,7 +612,6 @@
     },
     {
       "id": "terminator",
-      "n": "03",
       "title": "Terminator",
       "subtitle": "Solver do Termo (Wordle português)",
       "tagline": "Resolvedor de palavras em PT baseado em entropia.",
@@ -552,7 +744,6 @@
     },
     {
       "id": "pap",
-      "n": "04",
       "title": "Industries Manager",
       "subtitle": "PAP — aplicação desktop de gestão empresarial",
       "tagline": "Gestão de indústrias, clientes e pessoal numa app Windows.",
@@ -620,7 +811,7 @@
                 },
                 {
                   "t": "\"Bom dia, \"",
-                  "c": "plain"
+                  "c": "str"
                 },
                 {
                   "t": " & ",
@@ -656,7 +847,7 @@
                 },
                 {
                   "t": "\"Boa tarde, \"",
-                  "c": "plain"
+                  "c": "str"
                 },
                 {
                   "t": " & ",
@@ -694,7 +885,6 @@
     },
     {
       "id": "weebly",
-      "n": "05",
       "title": "Primeiro Site",
       "subtitle": "5.º ano — ainda online",
       "tagline": "O que começou tudo.",
@@ -950,7 +1140,8 @@
         "desc": "Nascido em Lisboa.",
         "loc": "Lisboa, PT",
         "tag": "origem",
-        "img": null
+        "img": null,
+        "type": "origin"
       },
       {
         "year": "2010 – 2015",
@@ -958,7 +1149,8 @@
         "desc": "Ensino Básico (1.º – 4.º ano).",
         "loc": "Lisboa, PT",
         "tag": "escola",
-        "img": "/assets/escola_caselas.webp"
+        "img": "/assets/escola_caselas.webp",
+        "type": "school"
       },
       {
         "year": "2015 – 2019",
@@ -966,7 +1158,8 @@
         "desc": "2.º e 3.º ciclo (5.º – 8.º).",
         "loc": "Restelo, Lisboa",
         "tag": "escola",
-        "img": "/assets/escola_paula_vicente.webp"
+        "img": "/assets/escola_paula_vicente.webp",
+        "type": "school"
       },
       {
         "year": "2019 – 2020",
@@ -974,7 +1167,8 @@
         "desc": "9.º ano.",
         "loc": "Restelo, Lisboa",
         "tag": "escola",
-        "img": "/assets/escola_restelo.webp"
+        "img": "/assets/escola_restelo.webp",
+        "type": "school"
       },
       {
         "year": "2020 – 2023",
@@ -982,7 +1176,8 @@
         "desc": "Secundário — Técnico de Informática. PAP concluída + 2 estágios na Câmara Municipal de Abrantes.",
         "loc": "Abrantes",
         "tag": "secundário",
-        "img": "/assets/escola_dr_solano_abreu.webp"
+        "img": "/assets/escola_dr_solano_abreu.webp",
+        "type": "secondary"
       },
       {
         "year": "2023 – 2025",
@@ -990,15 +1185,18 @@
         "desc": "Ensino superior em Programação de Computadores. Estágio na Alemanha foi planeado, acabei por voltar à CM Abrantes para uma 3.ª passagem.",
         "loc": "Abrantes",
         "tag": "superior",
-        "img": "/assets/ESTA_Abrantes.jpg"
+        "img": "/assets/ESTA_Abrantes.jpg",
+        "type": "higher"
       },
       {
         "year": "2025 – 2026",
         "title": "SkillTech - DSI · Câmara Municipal de Abrantes",
-        "desc": "Full Stack Developer  na SkillTech providenciando serviços para a Divisão de Sistemas de Informação. Projetos: Abrantes360, Gestão de Entidades, turismo, ETL, Keycloak, e muito mais.",
+        "desc": "Full Stack Developer na SkillTech providenciando serviços para a Divisão de Sistemas de Informação. Projetos: Abrantes360, Gestão de Entidades, turismo, ETL, Keycloak, e muito mais.",
         "loc": "Abrantes",
         "tag": "trabalho",
-        "img": null
+        "img": null,
+        "type": "work",
+        "branch": true
       },
       {
         "year": "2026 — agora",
@@ -1006,7 +1204,8 @@
         "desc": "Saí da SkillTech, candidatei-me e fui aceite no Instituto Politécnico de Tomar. Estou agora a estudar Engenharia Informática.",
         "loc": "Tomar",
         "tag": "superior",
-        "img": null
+        "img": null,
+        "type": "higher"
       }
     ]
   },
@@ -1097,14 +1296,18 @@
       "message": "mensagem",
       "messagePlaceholder": "Olá Daniel,\n\n// a tua mensagem aqui",
       "send": "enviar",
-      "sent": "enviado ✓"
+      "sent": "rascunho aberto no teu email",
+      "copy": "copiar",
+      "copied": "copiado ✓",
+      "pushing": "a preparar…",
+      "sentNote": "Falta só carregares em enviar no teu programa de email."
     },
     "work": {
       "label": "Trabalho",
       "projectsCount": "{n} projetos",
       "heading1": "coisas que",
       "heading2": "já criei",
-      "paragraph": "Um registo contínuo. Ferramentas de hobby, projetos escolares e coisas que resolvem pequenos aborrecimentos. Passa o rato para pré-visualizar — clica para ver o resumo.",
+      "paragraph": "Um registo contínuo. Ferramentas de hobby, projetos escolares e coisas que resolvem pequenos aborrecimentos.",
       "caseStudy": "ESTUDO DE CASO",
       "role": "papel",
       "timeline": "duração",
@@ -1112,7 +1315,67 @@
       "link": "link",
       "fig": "fig.01 / marca do projeto",
       "contents": "conteúdo",
-      "liveLink": "site"
+      "liveLink": "site",
+      "open": "ver projeto",
+      "imageAlt": "Logótipo de {name}"
+    },
+    "nav": {
+      "main": "Navegação principal",
+      "menu": "menu",
+      "close": "fechar",
+      "terminal": "terminal",
+      "openTerminal": "Abrir terminal",
+      "skip": "saltar para o conteúdo",
+      "language": "Língua"
+    },
+    "music": {
+      "play": "Tocar a rádio lo-fi",
+      "pause": "Pausar a rádio lo-fi"
+    },
+    "reel": {
+      "label": "Reel",
+      "line1": "O ano velho fechou com um git push.",
+      "line2": "28 segundos escritos em código, frame a frame.",
+      "cta": "como foi feito",
+      "soundOn": "ligar som",
+      "soundOff": "tirar som",
+      "play": "tocar",
+      "pause": "pausar",
+      "video": "Reel Feliz 2027"
+    },
+    "error": {
+      "title": "não encontrado",
+      "text": "Esta página não existe, ou mudou de sítio.",
+      "home": "voltar ao início"
+    },
+    "terminal": {
+      "title": "Terminal",
+      "welcome": "Bem-vindo. Escreve 'help' para ver os comandos.",
+      "hint": "tab completa · ↑↓ histórico · esc fecha",
+      "input": "Comando",
+      "unknown": "comando não encontrado: {cmd}. Escreve 'help'.",
+      "noProject": "não há nenhum projeto '{name}'. Vê a lista com 'ls work'.",
+      "usageOpen": "uso: open <projeto>",
+      "usageLang": "uso: lang pt|en",
+      "opening": "a abrir {name}…",
+      "playing": "a tocar o reel, com som…",
+      "langSet": "língua: português",
+      "help": {
+        "help": "mostra esta lista",
+        "ls work": "lista os projetos",
+        "open <projeto>": "abre um projeto",
+        "git log": "mostra o percurso",
+        "play reel": "toca o reel de Ano Novo",
+        "contact": "abre a página de contacto",
+        "lang pt|en": "muda a língua",
+        "clear": "limpa o ecrã",
+        "exit": "fecha o terminal"
+      }
+    },
+    "hero": {
+      "lastPush": "último push",
+      "now": "agora mesmo",
+      "ago": "há {t}"
     }
   }
 }
