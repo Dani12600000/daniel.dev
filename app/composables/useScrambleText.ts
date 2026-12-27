@@ -7,7 +7,7 @@ export const useScrambleText = () => {
   let snapshot = new Map<string, string>()
 
   const getTextSelector = () =>
-    'h1, h2, h3, p, .btn, .comment, .card-title, .card-sub, .row span, .name, .desc, .tag, .section-label, .eyebrow, .lede, .channel-row .k, .channel-row .v, .navbar .links a, .mobile-drawer a, .topbar .path'
+    'h2, h3, p, li, dt, dd, th, td, label, .btn, .push, .links a, .drawer a, .row span'
 
   // Build a unique path for a text node so we can match before/after
   const getNodePath = (node: Node): string => {
@@ -28,7 +28,7 @@ export const useScrambleText = () => {
     snapshot.clear()
     const els = document.querySelectorAll(getTextSelector())
     els.forEach((el) => {
-      if (el.closest('.typed-line') || el.closest('.term-card') || el.closest('.no-scramble')) return
+      if (el.closest('.no-scramble')) return
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null)
       let node
       while ((node = walker.nextNode())) {
@@ -42,7 +42,7 @@ export const useScrambleText = () => {
   const scrambleChanged = () => {
     const els = document.querySelectorAll(getTextSelector())
     els.forEach((el) => {
-      if (el.closest('.typed-line') || el.closest('.term-card') || el.closest('.no-scramble')) return
+      if (el.closest('.no-scramble')) return
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null)
       let node
       while ((node = walker.nextNode())) {
@@ -87,7 +87,9 @@ export const useScrambleText = () => {
   }
 
   // The snapshot is taken before Vue re-renders, the scramble right after.
+  const ready = useLocaleReady()
   watch(useLocale(), async () => {
+    if (!ready.value || prefersReducedMotion()) return
     takeSnapshot()
     await nextTick()
     scrambleChanged()

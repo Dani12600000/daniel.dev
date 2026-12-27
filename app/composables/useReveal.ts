@@ -1,49 +1,29 @@
-import { onMounted, onBeforeUnmount } from 'vue'
-
-export const useReveal = (selector = '.reveal', options: IntersectionObserverInit = { rootMargin: '-8% 0px', threshold: 0.05 }) => {
-  let observer: IntersectionObserver | null = null
-  let mutationObserver: MutationObserver | null = null
-
-  const init = () => {
-    if (typeof window === 'undefined') return
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) {
-      document.querySelectorAll<HTMLElement>(selector).forEach(el => el.classList.add('is-visible'))
-      return
-    }
-    observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
-          observer?.unobserve(entry.target)
-        }
-      })
-    }, options)
-
-    const observeNodes = () => {
-      document.querySelectorAll<HTMLElement>(selector).forEach(el => {
-        if (!el.classList.contains('is-visible')) {
-          observer!.observe(el)
-        }
-      })
-    }
-
-    observeNodes()
-
-    mutationObserver = new MutationObserver(() => {
-      observeNodes()
-    })
-    mutationObserver.observe(document.body, { childList: true, subtree: true })
-  }
+/** Adds `is-visible` once an element enters the screen. Called once, in the layout. */
+export const useReveal = (selector = '.wipe, .fill') => {
+  let observer: IntersectionObserver | undefined
+  let mutations: MutationObserver | undefined
 
   onMounted(() => {
-    // Wait one frame so child content is rendered.
-    requestAnimationFrame(() => init())
+    observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('is-visible')
+        observer?.unobserve(entry.target)
+      }
+    }, { rootMargin: '0px 0px -8% 0px' })
+
+    const observeNew = () => {
+      document.querySelectorAll(selector).forEach((el) => {
+        if (!el.classList.contains('is-visible')) observer?.observe(el)
+      })
+    }
+    observeNew()
+    mutations = new MutationObserver(observeNew)
+    mutations.observe(document.body, { childList: true, subtree: true })
   })
+
   onBeforeUnmount(() => {
     observer?.disconnect()
-    observer = null
-    mutationObserver?.disconnect()
-    mutationObserver = null
+    mutations?.disconnect()
   })
 }

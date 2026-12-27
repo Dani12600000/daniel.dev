@@ -1,70 +1,41 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref } from 'vue'
-
-const ringRef = ref<HTMLElement | null>(null)
-const dotRef = ref<HTMLElement | null>(null)
+/** The reel's block cursor, following the mouse. Hidden until the mouse moves. */
+const el = ref<HTMLElement | null>(null)
 const enabled = ref(false)
-const moved = ref(false)
-
-let mouseX = 0
-let mouseY = 0
-let ringX = 0
-let ringY = 0
-let raf = 0
+const shown = ref(false)
+const over = ref(false)
 
 const move = (e: MouseEvent) => {
-  mouseX = e.clientX
-  mouseY = e.clientY
-  if (!moved.value) {
-    moved.value = true
-    ringX = mouseX
-    ringY = mouseY
-  }
-  if (dotRef.value) {
-    dotRef.value.style.transform = `translate(${mouseX}px, ${mouseY}px)`
-  }
+  shown.value = true
+  if (el.value) el.value.style.translate = `${e.clientX}px ${e.clientY}px`
+  over.value = !!(e.target as HTMLElement | null)?.closest?.('a, button, input, textarea, select')
 }
-
-const loop = () => {
-  ringX += (mouseX - ringX) * 0.18
-  ringY += (mouseY - ringY) * 0.18
-  if (ringRef.value) {
-    ringRef.value.style.transform = `translate(${ringX}px, ${ringY}px)`
-  }
-  raf = requestAnimationFrame(loop)
-}
-
-const onOver = (e: MouseEvent) => {
-  const target = (e.target as HTMLElement | null)?.closest?.(
-    'a, button, [data-cursor-hover], input, textarea, select'
-  )
-  if (ringRef.value) {
-    ringRef.value.classList.toggle('hover', !!target)
-  }
-}
+const leave = () => { shown.value = false }
 
 onMounted(() => {
-  if (typeof window === 'undefined') return
-  const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  if (!supportsHover) return
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
   enabled.value = true
   document.body.classList.add('has-custom-cursor')
   window.addEventListener('mousemove', move, { passive: true })
-  window.addEventListener('mouseover', onOver)
-  raf = requestAnimationFrame(loop)
+  document.documentElement.addEventListener('mouseleave', leave)
 })
-
 onBeforeUnmount(() => {
-  cancelAnimationFrame(raf)
   window.removeEventListener('mousemove', move)
-  window.removeEventListener('mouseover', onOver)
+  document.documentElement.removeEventListener('mouseleave', leave)
   document.body.classList.remove('has-custom-cursor')
 })
 </script>
 
 <template>
-  <template v-if="enabled">
-    <div v-show="moved" ref="ringRef" class="custom-cursor-ring" aria-hidden="true" />
-    <div v-show="moved" ref="dotRef" class="custom-cursor-dot" aria-hidden="true" />
-  </template>
+  <div v-if="enabled" ref="el" class="cursor" :class="{ shown, over }" aria-hidden="true" />
 </template>
+
+<style scoped>
+.cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; opacity: 0;
+  width: 11px; height: 21px; background: var(--paper); outline: 2px solid var(--ink);
+  transition: width .12s steps(3), height .12s steps(3);
+}
+.shown { opacity: 1; }
+.over { width: 15px; height: 28px; }
+</style>

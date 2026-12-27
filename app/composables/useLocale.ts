@@ -5,6 +5,9 @@ const STORAGE_KEY = 'daniel.dev.locale'
 
 export const useLocale = () => useState<Locale>('locale', () => 'en')
 
+/** False until the visitor's language is known: only a switch made by them scrambles the text. */
+export const useLocaleReady = () => useState('locale-ready', () => false)
+
 /** Runs after hydration: the generated HTML is always in English. */
 export const initLocale = () => {
   const locale = useLocale()
@@ -17,6 +20,8 @@ export const initLocale = () => {
   }
 
   document.documentElement.lang = locale.value
+  const ready = useLocaleReady()
+  nextTick(() => { ready.value = true })
 }
 
 export const setLocale = (next: Locale) => {
