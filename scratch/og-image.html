@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<!-- Source of public/og.png (1200×630). Glyph drawing adapted from the "Feliz 2027" reel. Open and screenshot at 1200×630. -->
+<style>
+@font-face{font-family:JB;font-weight:400;src:url(../public/fonts/jetbrains-mono-latin-400-normal.woff2)}
+@font-face{font-family:JB;font-weight:800;src:url(../public/fonts/jetbrains-mono-latin-800-normal.woff2)}
+body{margin:0;background:#0B0D12}canvas{display:block}
+</style><canvas id="c" width="1200" height="630"></canvas>
+<script>
+const W=1200,H=630,g=document.getElementById('c').getContext('2d');
+const INK='#0B0D12',PAPER='#F4F1E8',CORAL='#FF5A3C',YEL='#FFC629',BLUE='#5B8CFF',MINT='#2FE0A0';
+const src=`const daniel = new Developer("full-stack"); while (true) { learn(); build(); ship(); repeat(); } import { gsap } from "gsap"; const site = await render("daniel.dev"); for (const idea of ideas) { prototype(idea); if (works) { publish(idea); } } return 2027; `;
+const re=/("[^"]*")|\b(const|while|for|if|return|await|import|from|new|of|true)\b|(\d+)|(\w+)(?=\()|(\w+)|(\S)/g;let m,tk=[];
+while(m=re.exec(src)){const c=m[1]?YEL:m[2]?CORAL:m[3]?MINT:m[4]?BLUE:m[5]?PAPER:'#B9BDC9';for(const ch of m[0])if(ch.trim())tk.push([ch,c])}
+window.ready=(async()=>{await document.fonts.load('800 40px JB');await document.fonts.load('400 40px JB');
+ g.fillStyle=INK;g.fillRect(0,0,W,H);
+ const o=document.createElement('canvas');o.width=W;o.height=H;const q=o.getContext('2d');q.font='800 262px JB';q.fillStyle='#fff';q.fillText('Daniel',46,232);q.fillText('Pereira',46,448);
+ const d=q.getImageData(0,0,W,H).data,cw=9,ch=12;g.font='800 12.5px JB';g.textAlign='center';g.textBaseline='middle';
+ for(let r=0;r*ch<H;r++)for(let c=0;c*cw<W;c++){let s=0,n=0;for(let y=1;y<ch;y+=2)for(let x=1;x<cw;x+=2){s+=(d[((r*ch+y)*W+c*cw+x)*4+3]||0)>127;n++}
+  if(s/n<.42)continue;const t=tk[(r*61+c)%tk.length],x=c*cw+cw/2,y=r*ch+ch/2;g.fillStyle=t[1];g.globalAlpha=.24;g.fillRect(x-4.5,y-6,9,12);g.globalAlpha=1;g.fillText(t[0],x,y+.5)}
+ g.textAlign='left';g.textBaseline='alphabetic';g.font='800 40px JB';
+ g.fillStyle=YEL;g.fillRect(0,520,W,110);g.fillStyle=INK;g.fillText('$ full-stack developer',56,589);g.fillRect(56+22*24+14,554,23,44);
+ g.textAlign='right';g.fillText('daniel.dev',W-56,589)})();
+</script>

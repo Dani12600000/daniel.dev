@@ -1,6 +1,6 @@
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
-  const baseURL = config.app.baseURL
+  const baseURL = config.public.assetBase as string
   
   return {
     provide: {

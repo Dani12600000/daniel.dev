@@ -1,3 +1,7 @@
+import en from '~/content/site.en.json'
+import pt from '~/content/site.pt.json'
+import type { Locale } from './useLocale'
+
 export interface SiteContent {
   site: Record<string, any>
   navigation: Array<{ key: string; num: string; label: string; path: string }>
@@ -12,63 +16,25 @@ export interface SiteContent {
   contact: Record<string, any>
   music: Record<string, any>
   footer: Record<string, any>
-  ui?: Record<string, any>
+  ui: Record<string, any>
+}
+
+// Bundled with the app, so the generated HTML carries the real text.
+const SOURCES: Record<Locale, unknown> = { en, pt }
+
+/** Fills {year} and {age}, the only values that change with the calendar. */
+const resolve = (locale: Locale, today: string): SiteContent => {
+  const source = SOURCES[locale] as SiteContent
+  const year = today.slice(0, 4)
+  const born: string = source.about.bio.born
+  const age = Number(year) - Number(born.slice(0, 4)) - (today.slice(5) < born.slice(5) ? 1 : 0)
+  return JSON.parse(
+    JSON.stringify(source).replaceAll('{year}', year).replaceAll('{age}', String(age)),
+  )
 }
 
 export const useSiteContent = () => {
-  return useState<SiteContent | null>('site-content', () => null)
-}
-
-const fetchFor = async (locale: string): Promise<SiteContent> => {
-  // Static JSON files per locale — required for GitHub Pages (static hosting cannot
-  // route by query param; /api/site-content?locale=pt would resolve the same file as EN).
-  const baseURL = useRuntimeConfig().app.baseURL || '/'
-  return await $fetch<SiteContent>(`${baseURL}content/site.${locale}.json`)
-}
-
-export const useLoadSiteContent = async () => {
-  const content = useSiteContent()
   const locale = useLocale()
-
-  if (!content.value) {
-    try {
-      const { data, error } = await useAsyncData<SiteContent>(
-        `site-content-${locale.value}`,
-        () => fetchFor(locale.value),
-        {
-          server: true,
-          lazy: false
-        }
-      )
-      
-      if (data.value) {
-        content.value = data.value
-      } else if (error.value || !data.value) {
-        // If useAsyncData failed or returned null (common in some dev environments for static files)
-        // we try a direct fetch on the client.
-        if (import.meta.client) {
-          console.warn('Initial content load via useAsyncData failed, retrying with direct fetch...')
-          content.value = await fetchFor(locale.value)
-        }
-      }
-    } catch (err) {
-      console.error('useLoadSiteContent error:', err)
-      if (import.meta.client) {
-        content.value = await fetchFor(locale.value)
-      }
-    }
-  }
-
-  return content.value
-}
-
-export const reloadSiteContent = async () => {
-  const content = useSiteContent()
-  const locale = useLocale()
-  try {
-    content.value = await fetchFor(locale.value)
-  } catch (err) {
-    console.error('Failed to load locale content', err)
-  }
-  return content.value
+  const today = useToday()
+  return computed(() => resolve(locale.value, today.value))
 }

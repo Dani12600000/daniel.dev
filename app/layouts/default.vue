@@ -1,8 +1,10 @@
 <script setup lang="ts">
 const route = useRoute()
 
-await useLoadSiteContent()
-onMounted(() => { initLocale() })
+onMounted(() => {
+  syncToday()
+  initLocale()
+})
 
 const path = computed(() => {
   const p = route.path

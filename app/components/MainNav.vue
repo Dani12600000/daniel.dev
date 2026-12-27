@@ -24,9 +24,9 @@ const langs = computed(() => content.value?.languages ?? [
   { code: 'PT', active: locale.value === 'pt' },
 ])
 const activeLang = computed(() => locale.value.toUpperCase())
-const switchLang = async (code: string) => {
+const switchLang = (code: string) => {
   const next = code.toLowerCase() as 'en' | 'pt'
-  if (SUPPORTED_LOCALES.includes(next)) await setLocale(next)
+  if (SUPPORTED_LOCALES.includes(next)) setLocale(next)
 }
 
 const cv = computed(() => content.value?.site?.cv)

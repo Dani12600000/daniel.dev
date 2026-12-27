@@ -4,6 +4,7 @@ import { onMounted, onBeforeUnmount, ref } from 'vue'
 const ringRef = ref<HTMLElement | null>(null)
 const dotRef = ref<HTMLElement | null>(null)
 const enabled = ref(false)
+const moved = ref(false)
 
 let mouseX = 0
 let mouseY = 0
@@ -14,6 +15,11 @@ let raf = 0
 const move = (e: MouseEvent) => {
   mouseX = e.clientX
   mouseY = e.clientY
+  if (!moved.value) {
+    moved.value = true
+    ringX = mouseX
+    ringY = mouseY
+  }
   if (dotRef.value) {
     dotRef.value.style.transform = `translate(${mouseX}px, ${mouseY}px)`
   }
@@ -58,7 +64,7 @@ onBeforeUnmount(() => {
 
 <template>
   <template v-if="enabled">
-    <div ref="ringRef" class="custom-cursor-ring" aria-hidden="true" />
-    <div ref="dotRef" class="custom-cursor-dot" aria-hidden="true" />
+    <div v-show="moved" ref="ringRef" class="custom-cursor-ring" aria-hidden="true" />
+    <div v-show="moved" ref="dotRef" class="custom-cursor-dot" aria-hidden="true" />
   </template>
 </template>

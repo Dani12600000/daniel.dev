@@ -1,7 +1,6 @@
 import { watch, nextTick } from 'vue'
 
 export const useScrambleText = () => {
-  const content = useSiteContent()
   const chars = '!<>-_\\/[]{}—=+*^?#_'
 
   // Snapshot of text nodes before content changes
@@ -87,22 +86,11 @@ export const useScrambleText = () => {
     snapshot.clear()
   }
 
-  let isFirstLoad = true
-
-  // Watch content — fires after reloadSiteContent completes
-  watch(content, async () => {
-    if (isFirstLoad) {
-      isFirstLoad = false
-      return
-    }
+  // The snapshot is taken before Vue re-renders, the scramble right after.
+  watch(useLocale(), async () => {
+    takeSnapshot()
     await nextTick()
     scrambleChanged()
-  })
-
-  // Snapshot before content changes by watching locale (fires synchronously before reload)
-  const locale = useLocale()
-  watch(locale, () => {
-    takeSnapshot()
   })
 
   return { scrambleChanged }

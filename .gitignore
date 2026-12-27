@@ -24,3 +24,7 @@ logs
 !.env.example
 
 .claude/
+
+# Material de origem do redesign
+_kit/
+kit-portfolio-2027.zip

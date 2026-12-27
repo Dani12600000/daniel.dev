@@ -64,7 +64,7 @@ const runTypedAnimation = () => {
   }, 35)
 }
 
-const terminalLines = ref<any[]>([])
+const terminalLines = ref<any[]>((term.value?.lines ?? []).map((l: any) => ({ ...l })))
 const termEl = ref<HTMLElement | null>(null)
 let termTimer: number | undefined
 let termObserver: IntersectionObserver | null = null
@@ -222,10 +222,9 @@ const { $openCal } = useNuxtApp()
               v-if="hero.secondaryCta"
               class="btn"
               data-cursor-hover
-              @click="hero.secondaryCta.label.includes('call') || hero.secondaryCta.label.includes('conversa') ? $openCal() : $router.push(hero.secondaryCta.href)"
+              @click="hero.secondaryCta.action === 'call' ? $openCal() : $router.push(hero.secondaryCta.href)"
             >
               {{ hero.secondaryCta.label }}
-              <span v-if="hero.secondaryCta.kbd" class="kbd">{{ hero.secondaryCta.kbd }}</span>
             </button>
           </div>
 
