@@ -1,11 +1,22 @@
 import site from './app/content/site.en.json'
 
 const root = '/daniel.dev/' // For GitHub Pages (username.github.io/repo-name/)
-// NUXT_ARCHIVE=2026 builds the site to live in a subfolder: public/2026 is the 2026 design,
-// frozen, shown until the year turns (public/passagem.js runs the countdown).
-const archive = process.env.NUXT_ARCHIVE
-const baseURL = archive ? `${root}${archive}/` : root
 const ogImage = `https://dani12600000.github.io${root}og.png`
+
+// Runs before the first paint:
+// 1. until the visitor's clock reaches 2027, sends them to the 2026 design (public/2026).
+//    `?2027` skips that for the rest of the session, to preview the new site.
+// 2. marks the first home visit of the session, so the name can assemble itself.
+const bootScript = `(function(d,w){
+var r='${root}',p=w.location.pathname,h=d.documentElement,s;
+try{s=w.sessionStorage;if(/[?&]2027\\b/.test(w.location.search))s.setItem('dd.2027','1')}catch(e){}
+if(w.location.hostname!=='localhost'||/[?&]gate\\b/.test(w.location.search)){
+if(!(s&&s.getItem('dd.2027'))&&new Date()<new Date(2027,0,1)&&!/bot|crawl|spider|preview|externalhit/i.test(w.navigator.userAgent)){
+var o=r+'2026/';if(p.indexOf(o)===0)p=r;w.location.replace(o+p.slice(r.length)+w.location.search+w.location.hash);return}}
+h.classList.add('js');
+if(p===r&&s&&!s.getItem('dd.intro')&&!w.matchMedia('(prefers-reduced-motion: reduce)').matches){
+h.classList.add('intro');w.setTimeout(function(){h.classList.remove('intro')},4000)}
+})(document,window)`
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -18,7 +29,7 @@ export default defineNuxtConfig({
   },
 
   app: {
-    baseURL,
+    baseURL: root,
     buildAssetsDir: 'nuxt', // Prevents GitHub Pages from ignoring the directory (no leading underscore)
     head: {
       htmlAttrs: { lang: 'en' },
@@ -26,10 +37,10 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Daniel Pereira — Full-Stack Developer. Terminal-inspired portfolio built with Nuxt, Vue and GSAP.' },
-        { name: 'theme-color', content: '#08090b' },
+        { name: 'description', content: 'Daniel Pereira — Full-Stack Developer. Fast, seamless web experiences with Vue, Nuxt and Node.' },
+        { name: 'theme-color', content: '#0B0D12' },
         { property: 'og:title', content: 'Daniel Pereira — Full-Stack Developer' },
-        { property: 'og:description', content: 'Terminal-inspired portfolio built with Nuxt, Vue and GSAP.' },
+        { property: 'og:description', content: 'Fast, seamless web experiences with Vue, Nuxt and Node.' },
         { property: 'og:type', content: 'website' },
         { property: 'og:image', content: ogImage },
         { property: 'og:image:width', content: '1200' },
@@ -37,21 +48,18 @@ export default defineNuxtConfig({
         { property: 'og:image:alt', content: 'Daniel Pereira' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:image', content: ogImage },
-        ...(archive ? [{ name: 'robots', content: 'noindex' }] : []),
       ],
-      script: archive ? [{ src: `${root}passagem.js`, defer: true }] : [],
+      script: [{ innerHTML: bootScript, tagPosition: 'head', tagPriority: 'critical' }],
       link: [
         // Head links are not rewritten by app.baseURL, so the prefix must be explicit
         // or GitHub Pages serves a 404 from username.github.io/favicon.ico.
         { rel: 'icon', type: 'image/svg+xml', href: `${root}favicon.svg` },
         { rel: 'icon', type: 'image/x-icon', href: `${root}favicon.ico` },
         { rel: 'apple-touch-icon', href: `${root}apple-touch-icon.png` },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap',
-        },
+        ...['400', '800'].map(w => ({
+          rel: 'preload', as: 'font' as const, type: 'font/woff2', crossorigin: '' as const,
+          href: `${root}fonts/jetbrains-mono-latin-${w}-normal.woff2`,
+        })),
       ],
     },
   },
