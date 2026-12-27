@@ -53,9 +53,10 @@ export default defineNuxtConfig({
       link: [
         // Head links are not rewritten by app.baseURL, so the prefix must be explicit
         // or GitHub Pages serves a 404 from username.github.io/favicon.ico.
-        { rel: 'icon', type: 'image/svg+xml', href: `${root}favicon.svg` },
-        { rel: 'icon', type: 'image/x-icon', href: `${root}favicon.ico` },
-        { rel: 'apple-touch-icon', href: `${root}apple-touch-icon.png` },
+        // favicon.* and apple-touch-icon.png are the old mark: the frozen 2026 site still uses them.
+        { rel: 'icon', type: 'image/svg+xml', href: `${root}icon.svg` },
+        { rel: 'icon', type: 'image/x-icon', href: `${root}icon.ico` },
+        { rel: 'apple-touch-icon', href: `${root}icon-180.png` },
         ...['400', '800'].map(w => ({
           rel: 'preload', as: 'font' as const, type: 'font/woff2', crossorigin: '' as const,
           href: `${root}fonts/jetbrains-mono-latin-${w}-normal.woff2`,

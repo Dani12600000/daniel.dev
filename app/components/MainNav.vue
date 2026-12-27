@@ -29,7 +29,7 @@ const openTerminal = () => {
 
 <template>
   <header class="bar">
-    <NuxtLink to="/" class="brand">daniel.dev<span class="place">{{ place }}</span><span class="cur" /></NuxtLink>
+    <NuxtLink to="/" class="brand" :style="{ '--logo': place ? pageColor(route.path) : undefined }"><SiteLogo />daniel.dev<span class="place">{{ place }}</span><span class="cur" /></NuxtLink>
 
     <nav class="links" :aria-label="nav.main">
       <NuxtLink
@@ -54,7 +54,7 @@ const openTerminal = () => {
 
     <dialog ref="drawer" class="drawer" :aria-label="nav.main">
       <div class="drawer-top">
-        <span>daniel.dev</span>
+        <span class="brand"><SiteLogo />daniel.dev</span>
         <button type="button" class="menu" @click="closeDrawer">{{ nav.close }}</button>
       </div>
       <nav :aria-label="nav.main">
