@@ -3,18 +3,12 @@ import site from './app/content/site.en.json'
 const root = '/daniel.dev/' // For GitHub Pages (username.github.io/repo-name/)
 const ogImage = `https://dani12600000.github.io${root}og.png`
 
-// Runs before the first paint:
-// 1. until the visitor's clock reaches 2027, sends them to the 2026 design (public/2026).
-//    `?2027` skips that for the rest of the session, to preview the new site.
-// 2. marks the first home visit of the session, so the name can assemble itself.
+// Runs before the first paint: marks the first home visit of the session, so the name can assemble itself.
 const bootScript = `(function(d,w){
-var r='${root}',p=w.location.pathname,h=d.documentElement,s;
-try{s=w.sessionStorage;if(/[?&]2027\\b/.test(w.location.search))s.setItem('dd.2027','1')}catch(e){}
-if(w.location.hostname!=='localhost'||/[?&]gate\\b/.test(w.location.search)){
-if(!(s&&s.getItem('dd.2027'))&&new Date()<new Date(2027,0,1)&&!/bot|crawl|spider|preview|externalhit/i.test(w.navigator.userAgent)){
-var o=r+'2026/';if(p.indexOf(o)===0)p=r;w.location.replace(o+p.slice(r.length)+w.location.search+w.location.hash);return}}
+var p=w.location.pathname,h=d.documentElement,s;
+try{s=w.sessionStorage}catch(e){}
 h.classList.add('js');
-if(p===r&&s&&!s.getItem('dd.intro')&&!w.matchMedia('(prefers-reduced-motion: reduce)').matches){
+if(p==='${root}'&&s&&!s.getItem('dd.intro')&&!w.matchMedia('(prefers-reduced-motion: reduce)').matches){
 h.classList.add('intro');w.setTimeout(function(){h.classList.remove('intro')},4000)}
 })(document,window)`
 
@@ -52,8 +46,7 @@ export default defineNuxtConfig({
       script: [{ innerHTML: bootScript, tagPosition: 'head', tagPriority: 'critical' }],
       link: [
         // Head links are not rewritten by app.baseURL, so the prefix must be explicit
-        // or GitHub Pages serves a 404 from username.github.io/favicon.ico.
-        // favicon.* and apple-touch-icon.png are the old mark: the frozen 2026 site still uses them.
+        // or GitHub Pages serves a 404 from username.github.io/icon.ico.
         { rel: 'icon', type: 'image/svg+xml', href: `${root}icon.svg` },
         { rel: 'icon', type: 'image/x-icon', href: `${root}icon.ico` },
         { rel: 'apple-touch-icon', href: `${root}icon-180.png` },
