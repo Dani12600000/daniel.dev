@@ -351,6 +351,123 @@
       }
     },
     {
+      "id": "dan-wallet",
+      "title": "Dan-Wallet",
+      "subtitle": "Carteira pessoal para notas e moedas — app Android e programa de computador",
+      "tagline": "Quanto dinheiro trago comigo, e quem deve a quem.",
+      "year": "2027",
+      "role": "Projeto pessoal",
+      "timeline": "em desenvolvimento",
+      "stack": [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "SQLite",
+        "Kotlin",
+        "Electron"
+      ],
+      "tag": "ferramenta",
+      "img": "/assets/logo-dan-wallet.webp",
+      "desc": "Uma app Android para o dinheiro físico: conta notas e moedas com a câmara, propõe o troco e guarda as dívidas. Liga-se a um programa de computador e os dados ficam no telemóvel.",
+      "links": {
+        "github": "github.com/Dani12600000/dan-wallet",
+        "live": null,
+        "download": "https://github.com/Dani12600000/dan-wallet/releases/latest"
+      },
+      "caseStudy": {
+        "sections": [
+          {
+            "num": "01",
+            "title": "Problema",
+            "body": "Queria saber quanto dinheiro trazia comigo e o que me deviam. Somar só o total não chegava: para pagar e dar troco, interessa saber que notas e moedas lá estão."
+          },
+          {
+            "num": "02",
+            "title": "Abordagem",
+            "body": "A carteira guarda a quantidade de cada nota e moeda. Ao gastar, a app procura a combinação que dá o valor certo com menos peças ou, se não houver, a que passa por menos. As regras estão num núcleo em TypeScript, com testes, usado pela app e pelo programa do computador.",
+            "code": {
+              "lang": "ts",
+              "filename": "troca.ts",
+              "tokens": [
+                {
+                  "t": "// Escolher sempre a maior primeiro falha:",
+                  "c": "comment"
+                },
+                {
+                  "t": "\n",
+                  "c": "plain"
+                },
+                {
+                  "t": "// 0,60 € com 1 × 0,50 e 3 × 0,20.",
+                  "c": "comment"
+                },
+                {
+                  "t": "\n",
+                  "c": "plain"
+                },
+                {
+                  "t": "for",
+                  "c": "keyword"
+                },
+                {
+                  "t": " (",
+                  "c": "plain"
+                },
+                {
+                  "t": "let",
+                  "c": "keyword"
+                },
+                {
+                  "t": " v = limite; v >= peso; v--) {\n  ",
+                  "c": "plain"
+                },
+                {
+                  "t": "const",
+                  "c": "keyword"
+                },
+                {
+                  "t": " com = pecas[v - peso]! + quantas;\n  ",
+                  "c": "plain"
+                },
+                {
+                  "t": "if",
+                  "c": "keyword"
+                },
+                {
+                  "t": " (com < pecas[v]!) {\n    pecas[v] = com;\n    usado[v] = ",
+                  "c": "plain"
+                },
+                {
+                  "t": "1",
+                  "c": "num"
+                },
+                {
+                  "t": ";\n  }\n}",
+                  "c": "plain"
+                }
+              ]
+            }
+          },
+          {
+            "num": "03",
+            "title": "Funcionalidades",
+            "bullets": [
+              "Câmara que conta notas e moedas ao vivo, com duas redes neuronais a correr no telemóvel, sem internet.",
+              "Dívidas com pagamentos em partes, data-limite, juros opcionais e uma imagem para enviar à pessoa.",
+              "Contas para separar dinheiro de donos diferentes na mesma carteira.",
+              "Programa para Windows, Linux e Mac, ligado ao telemóvel pela rede de casa ou por Bluetooth, com tudo cifrado.",
+              "Valores escondidos, impressão digital e cópias de segurança cifradas no computador."
+            ]
+          },
+          {
+            "num": "04",
+            "title": "Estado atual",
+            "body": "Está no GitHub com licença MIT, pronta a descarregar. Não tem login nem servidores. É para Android, em português e só com euros. Os gráficos e as categorias de gastos chegam com a versão 1.0.0."
+          }
+        ]
+      }
+    },
+    {
       "id": "office-showdown",
       "title": "Office Showdown",
       "subtitle": "Torneios + game show para eventos de escritório — em tempo real",
@@ -1316,6 +1433,7 @@
       "fig": "fig.01 / marca do projeto",
       "contents": "conteúdo",
       "liveLink": "site",
+      "downloadLink": "descarregar",
       "open": "ver projeto",
       "imageAlt": "Logótipo de {name}"
     },

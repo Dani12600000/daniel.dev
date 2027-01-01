@@ -351,6 +351,123 @@
       }
     },
     {
+      "id": "dan-wallet",
+      "title": "Dan-Wallet",
+      "subtitle": "Personal wallet for notes and coins — Android app and desktop program",
+      "tagline": "How much cash I carry, and who owes whom.",
+      "year": "2027",
+      "role": "Personal project",
+      "timeline": "in development",
+      "stack": [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "SQLite",
+        "Kotlin",
+        "Electron"
+      ],
+      "tag": "tool",
+      "img": "/assets/logo-dan-wallet.webp",
+      "desc": "An Android app for physical cash: it counts notes and coins with the camera, suggests the change and keeps track of debts. It connects to a desktop program, and the data stays on the phone.",
+      "links": {
+        "github": "github.com/Dani12600000/dan-wallet",
+        "live": null,
+        "download": "https://github.com/Dani12600000/dan-wallet/releases/latest"
+      },
+      "caseStudy": {
+        "sections": [
+          {
+            "num": "01",
+            "title": "Problem",
+            "body": "I wanted to know how much cash I had on me and what people owed me. A total was not enough: to pay and give change, you need to know which notes and coins are in there."
+          },
+          {
+            "num": "02",
+            "title": "Approach",
+            "body": "The wallet stores how many of each note and coin you have. When you spend, the app looks for the combination that makes the exact amount with the fewest pieces or, if there is none, the one that goes over by the least. The rules live in a tested TypeScript core shared by the app and the desktop program.",
+            "code": {
+              "lang": "ts",
+              "filename": "troca.ts",
+              "tokens": [
+                {
+                  "t": "// Always picking the largest first fails:",
+                  "c": "comment"
+                },
+                {
+                  "t": "\n",
+                  "c": "plain"
+                },
+                {
+                  "t": "// €0.60 with 1 × 0.50 and 3 × 0.20.",
+                  "c": "comment"
+                },
+                {
+                  "t": "\n",
+                  "c": "plain"
+                },
+                {
+                  "t": "for",
+                  "c": "keyword"
+                },
+                {
+                  "t": " (",
+                  "c": "plain"
+                },
+                {
+                  "t": "let",
+                  "c": "keyword"
+                },
+                {
+                  "t": " v = limite; v >= peso; v--) {\n  ",
+                  "c": "plain"
+                },
+                {
+                  "t": "const",
+                  "c": "keyword"
+                },
+                {
+                  "t": " com = pecas[v - peso]! + quantas;\n  ",
+                  "c": "plain"
+                },
+                {
+                  "t": "if",
+                  "c": "keyword"
+                },
+                {
+                  "t": " (com < pecas[v]!) {\n    pecas[v] = com;\n    usado[v] = ",
+                  "c": "plain"
+                },
+                {
+                  "t": "1",
+                  "c": "num"
+                },
+                {
+                  "t": ";\n  }\n}",
+                  "c": "plain"
+                }
+              ]
+            }
+          },
+          {
+            "num": "03",
+            "title": "Features",
+            "bullets": [
+              "A camera that counts notes and coins live, with two neural networks running on the phone, offline.",
+              "Debts with partial payments, due dates, optional interest and an image to send to the person.",
+              "Accounts to separate money from different owners in the same wallet.",
+              "A program for Windows, Linux and Mac, linked to the phone over the home network or Bluetooth, with everything encrypted.",
+              "Hidden amounts, fingerprint unlock and encrypted backups on the computer."
+            ]
+          },
+          {
+            "num": "04",
+            "title": "Current state",
+            "body": "It is on GitHub under the MIT licence, ready to download. There is no login and no server. It runs on Android, in Portuguese and with euros only. Charts and spending categories arrive with version 1.0.0."
+          }
+        ]
+      }
+    },
+    {
       "id": "office-showdown",
       "title": "Office Showdown",
       "subtitle": "Real-time tournament + game show platform for office events",
@@ -1316,6 +1433,7 @@
       "fig": "fig.01 / product mark",
       "contents": "contents",
       "liveLink": "live",
+      "downloadLink": "download",
       "open": "view project",
       "imageAlt": "{name} logo"
     },

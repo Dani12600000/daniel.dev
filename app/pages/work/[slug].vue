@@ -42,11 +42,12 @@ onBeforeUnmount(() => observer?.disconnect())
       <div><dt>{{ ui.timeline }}</dt><dd>{{ project.timeline }}</dd></div>
       <div><dt>{{ project.tag }}</dt><dd>{{ project.year }}</dd></div>
       <div><dt>{{ ui.stack }}</dt><dd>{{ project.stack.join(' · ') }}</dd></div>
-      <div v-if="project.links.github || project.links.live">
+      <div v-if="project.links.github || project.links.live || project.links.download">
         <dt>{{ ui.link }}</dt>
         <dd>
           <a v-if="project.links.github" :href="`https://${project.links.github}`" target="_blank" rel="noopener">github ↗</a>
           <a v-if="project.links.live" :href="project.links.live" target="_blank" rel="noopener">{{ ui.liveLink }} ↗</a>
+          <a v-if="project.links.download" :href="project.links.download" target="_blank" rel="noopener">{{ ui.downloadLink }} ↓</a>
         </dd>
       </div>
     </dl>
